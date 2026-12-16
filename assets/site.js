@@ -1,15 +1,18 @@
-// OffLeg — shared page behaviour: theme toggle, theme-aware logo, footer year.
+// OffLeg — shared page behaviour: theme toggle, theme-aware icons, footer year.
 // The saved/system theme is applied by a small inline script in each page's <head>
 // so the page never flashes the wrong colours on load.
 (function () {
   var root = document.documentElement;
 
-  function syncLogos() {
+  // Each theme-aware <img> holds its light-theme picture in src and its dark-theme picture
+  // in data-dark-src.
+  function syncIcons() {
     var dark = root.getAttribute('data-theme') === 'dark';
-    var logos = document.querySelectorAll('[data-logo]');
-    for (var i = 0; i < logos.length; i++) {
-      var base = logos[i].getAttribute('data-logo');
-      logos[i].src = base + (dark ? 'offleg_light.png' : 'offleg.png');
+    var icons = document.querySelectorAll('img[data-dark-src]');
+    for (var i = 0; i < icons.length; i++) {
+      var img = icons[i];
+      if (!img.hasAttribute('data-light-src')) img.setAttribute('data-light-src', img.getAttribute('src'));
+      img.setAttribute('src', img.getAttribute(dark ? 'data-dark-src' : 'data-light-src'));
     }
     var toggle = document.querySelector('.theme-toggle');
     if (toggle) toggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
@@ -21,7 +24,7 @@
       var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       root.setAttribute('data-theme', next);
       try { localStorage.setItem('theme', next); } catch (e) {}
-      syncLogos();
+      syncIcons();
     });
   }
 
@@ -51,5 +54,5 @@
       });
   }
 
-  syncLogos();
+  syncIcons();
 })();
